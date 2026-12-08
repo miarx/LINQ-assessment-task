@@ -10,8 +10,7 @@ public static class DatabaseConfig
             Port = 5432,
             Database = database,
             Username = "postgres",
-            Password = Environment.GetEnvironmentVariable("DB_PASSWORD")
-                ?? throw new InvalidOperationException("DB_PASSWORD is missing")
+            Password = File.ReadAllText("password.txt").Trim()
         };
 
         return builder.ConnectionString;

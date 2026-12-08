@@ -11,6 +11,9 @@
 *.sln.docstates
 *.env
 
+# Local database password
+password.txt
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
