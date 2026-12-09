@@ -58,7 +58,6 @@ foreach (var p in query2)
 }
 
 
-
 var query3 = doctors
     .GroupJoin(
         appointments,
@@ -67,10 +66,10 @@ var query3 = doctors
         (d, apps) => new
         {
             Name = d.name,
-            Total = apps.Sum(a => a.cost),
-            Avg = apps.Average(a => a.cost),
-            Min = apps.Min(a => a.cost),
-            Max = apps.Max(a => a.cost)
+            Total = apps.Sum(a => a.cost) ?? 0m,
+            Avg = apps.Average(a => a.cost) ?? 0m,
+            Min = apps.Min(a => a.cost) ?? 0m,
+            Max = apps.Max(a => a.cost) ?? 0m // m - означає, що число належить до типу decimal
         }
     );
 
@@ -85,4 +84,28 @@ foreach (var d in query3)
         $"Мінімальна: {d.Min:F2}, " +
         $"Максимальна: {d.Max:F2}"
     );
+}
+
+
+var query4 = doctors
+    .Select(d => d.name)
+    .Concat(patients.Select(p => p.name))
+    .Select(name => new
+    {
+        FullName = name,
+        Parts = name.Split(
+            new[] { ' ', '.' },
+            StringSplitOptions.RemoveEmptyEntries
+        )
+    })
+    .OrderBy(x => x.Parts[0])
+    .ThenBy(x => x.Parts.Length > 1 ? x.Parts[1] : "")
+    .ThenBy(x => x.Parts.Length > 2 ? x.Parts[2] : "")
+    .Select(x => x.FullName);
+
+Console.WriteLine("\nЗапит 4:");
+
+foreach (var name in query4)
+{
+    Console.WriteLine(name);
 }
