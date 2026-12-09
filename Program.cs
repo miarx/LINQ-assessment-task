@@ -150,3 +150,28 @@ foreach (var p in query5)
         );
     }
 }
+
+
+var query6 = appointments
+    .GroupBy(a => new
+    {
+        Month = a.appointment_date.Month
+    })
+    .Select(g => new
+    {
+        Month = g.Key.Month,
+        Count = g.Count(),
+        Total = g.Sum(a => a.cost) ?? 0m
+    })
+    .OrderByDescending(g => g.Total);
+
+Console.WriteLine("\nЗапит 6:");
+
+foreach (var g in query6)
+{
+    Console.WriteLine(
+        $"{g.Month:D2}: " +
+        $"Кількість прийомів: {g.Count}, " +
+        $"Сумарна вартість: {g.Total:F2} грн"
+    );
+}
