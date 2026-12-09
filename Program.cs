@@ -1,22 +1,33 @@
-﻿using System;
-using Library;
-using OnlineStore;
-using University;
-using Clinic;
+﻿using Clinic;
 
-using var library = new LibraryContext();
-using var store = new StoreContext();
-using var university = new UniversityContext();
-using var clinic = new ClinicContext();
+using var context = new ClinicContext();
 
-Console.WriteLine(
-    $"Library: {library.Database.CanConnect()}");
+var doctors = context.doctors.ToList();
+var appointments = context.appointments.ToList();
 
-Console.WriteLine(
-    $"Online Store: {store.Database.CanConnect()}");
+string specialty = "терапевт";
 
-Console.WriteLine(
-    $"University: {university.Database.CanConnect()}");
+var query1 = doctors
+    .Where(d => d.specialty == specialty)
+    .GroupJoin(
+        appointments,
+        d => d.id,
+        a => a.doctor_id,
+        (d, apps) => new
+        {
+            Name = d.name,
+            Patients = apps
+                .Select(a => a.patient_id)
+                .Distinct()
+                .Count()
+        }
+    )
+    .OrderByDescending(d => d.Patients)
+    .ThenBy(d => d.Name);
 
-Console.WriteLine(
-    $"Clinic: {clinic.Database.CanConnect()}");
+Console.WriteLine("Запит 1:");
+
+foreach (var d in query1)
+{
+    Console.WriteLine($"{d.Name}: {d.Patients}");
+}
