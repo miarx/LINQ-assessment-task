@@ -109,3 +109,44 @@ foreach (var name in query4)
 {
     Console.WriteLine(name);
 }
+
+
+
+var query5 = patients
+    .GroupJoin(
+        appointments,
+        p => p.id,
+        a => a.patient_id,
+        (p, apps) => new
+        {
+            Id = p.id,
+            Name = p.name,
+            FirstVisit = apps.Min(a => (DateTime?)a.appointment_date),
+            LastVisit = apps.Max(a => (DateTime?)a.appointment_date)
+        }
+    );
+Console.WriteLine("\nЗапит 5:");
+
+foreach (var p in query5)
+{
+    if (p.FirstVisit == null)
+    {
+        Console.WriteLine(
+            $"{p.Id}. {p.Name}: Пацієнт не мав візитів"
+        );
+    }
+    else if (p.FirstVisit == p.LastVisit)
+    {
+        Console.WriteLine(
+            $"{p.Id}. {p.Name}: Дата візиту: {p.FirstVisit:dd.MM.yyyy}"
+        );
+    }
+    else
+    {
+        Console.WriteLine(
+            $"{p.Id}. {p.Name}: " +
+            $"Перший візит: {p.FirstVisit:dd.MM.yyyy}, " +
+            $"Останній візит: {p.LastVisit:dd.MM.yyyy}"
+        );
+    }
+}
