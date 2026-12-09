@@ -4,16 +4,16 @@ using var context = new ClinicContext();
 
 var doctors = context.doctors.ToList();
 var appointments = context.appointments.ToList();
+var patients = context.patients.ToList();
 
 string specialty = "терапевт";
-
 var query1 = doctors
     .Where(d => d.specialty == specialty)
     .GroupJoin(
         appointments,
         d => d.id,
         a => a.doctor_id,
-        (d, apps) => new
+        (d, apps) => new // apps — колекція всіх прийомів, які належать цьому конкретному лікарю
         {
             Name = d.name,
             Patients = apps
@@ -26,8 +26,33 @@ var query1 = doctors
     .ThenBy(d => d.Name);
 
 Console.WriteLine("Запит 1:");
-
 foreach (var d in query1)
 {
     Console.WriteLine($"{d.Name}: {d.Patients}");
+}
+
+
+int birthYear = 1996;
+var query2 = patients
+    .Where(p => p.birth_year >= birthYear)
+    .GroupJoin(
+        appointments,
+        p => p.id,
+        a => a.patient_id,
+        (p, apps) => new
+        {
+            Name = p.name,
+            Visits = apps.Count()
+        }
+    )
+    .ToDictionary(
+        p => p.Name,
+        p => p.Visits
+    );
+
+Console.WriteLine("\nЗапит 2:");
+
+foreach (var p in query2)
+{
+    Console.WriteLine($"{p.Key}: {p.Value}");
 }
