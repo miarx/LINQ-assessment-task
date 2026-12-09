@@ -175,3 +175,41 @@ foreach (var g in query6)
         $"Сумарна вартість: {g.Total:F2} грн"
     );
 }
+
+
+
+var visits = appointments.Join(
+    doctors,
+    a => a.doctor_id,
+    d => d.id,
+    (a, d) => new
+    {
+        PatientId = a.patient_id,
+        Specialty = d.specialty
+    }
+);
+
+var therapists = visits
+    .Where(v => v.Specialty == "терапевт")
+    .Select(v => v.PatientId);
+
+var surgeons = visits
+    .Where(v => v.Specialty == "хірург")
+    .Select(v => v.PatientId);
+
+var ophthalmologists = visits
+    .Where(v => v.Specialty == "офтальмолог")
+    .Select(v => v.PatientId);
+
+var selectedIds = therapists
+    .Intersect(surgeons)
+    .Except(ophthalmologists);
+
+var query7 = patients
+    .Where(p => selectedIds.Contains(p.id));
+
+Console.WriteLine("\nЗапит 7:");
+foreach (var q in query7)
+{
+    Console.WriteLine($"{q.id}. {q.name}");
+}
