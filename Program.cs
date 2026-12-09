@@ -213,3 +213,25 @@ foreach (var q in query7)
 {
     Console.WriteLine($"{q.id}. {q.name}");
 }
+
+// використання параметризованих запитів 
+static string GetExpensiveAppointments(
+    IEnumerable<appointment> appointments,
+    decimal P)
+{
+    var selected = appointments
+        .Where(a => a.cost > P)
+        .ToList();
+
+    var total = selected.Sum(a => a.cost) ?? 0m;
+
+    var result = selected
+        .Select(a => $"Візит №{a.id}, вартість: {a.cost:F2} грн")
+        .Append($"Загальна сума: {total:F2} грн");
+
+    return string.Join("; ", result);
+}
+
+
+Console.WriteLine("\nЗапит 8:");
+Console.WriteLine(GetExpensiveAppointments(appointments, 500));
