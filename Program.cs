@@ -56,3 +56,33 @@ foreach (var p in query2)
 {
     Console.WriteLine($"{p.Key}: {p.Value}");
 }
+
+
+
+var query3 = doctors
+    .GroupJoin(
+        appointments,
+        d => d.id,
+        a => a.doctor_id,
+        (d, apps) => new
+        {
+            Name = d.name,
+            Total = apps.Sum(a => a.cost),
+            Avg = apps.Average(a => a.cost),
+            Min = apps.Min(a => a.cost),
+            Max = apps.Max(a => a.cost)
+        }
+    );
+
+Console.WriteLine("\nЗапит 3:");
+
+foreach (var d in query3)
+{
+    Console.WriteLine(
+        $"{d.Name}: " +
+        $"Сума: {d.Total:F2}, " +
+        $"Середня: {d.Avg:F2}, " +
+        $"Мінімальна: {d.Min:F2}, " +
+        $"Максимальна: {d.Max:F2}"
+    );
+}
